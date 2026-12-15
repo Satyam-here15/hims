@@ -14,21 +14,19 @@ import Login from "../pages/Login.jsx";
 import Dashboard from "../pages/Dashboard.jsx";
 import Unauthorized from "../pages/Unauthorized.jsx";
 import NotFound from "../pages/NotFound.jsx";
+
 import ModulePlaceholder from "../pages/ModulePlaceholder.jsx";
 
 import Patients from "../pages/Patients.jsx";
 import PatientProfile from "../pages/PatientProfile.jsx";
+
+import Doctors from "../pages/Doctors.jsx";
 
 import {
   PERMISSIONS,
 } from "../utils/permissions.js";
 
 const moduleRoutes = [
-  {
-    path: "/doctors",
-    title: "Doctor Management",
-    roles: PERMISSIONS.DOCTORS,
-  },
   {
     path: "/appointments",
     title: "Appointment Management",
@@ -69,60 +67,59 @@ const moduleRoutes = [
 function AppRoutes() {
   return (
     <Routes>
-
       {/* Default route */}
       <Route
         path="/"
-        element={<Navigate to="/dashboard" replace />}
+        element={
+          <Navigate
+            to="/dashboard"
+            replace
+          />
+        }
       />
 
       {/* Public routes */}
       <Route element={<PublicRoute />}>
-
         <Route
           path="/login"
           element={<Login />}
         />
-
       </Route>
 
-      {/* Authentication required */}
+      {/* Authenticated routes */}
       <Route element={<ProtectedRoute />}>
-
-        {/* Unauthorized page without layout */}
         <Route
           path="/unauthorized"
           element={<Unauthorized />}
         />
 
-        {/* Shared hospital layout */}
         <Route element={<MainLayout />}>
-
           {/* Dashboard */}
           <Route
             element={
               <ProtectedRoute
-                allowedRoles={PERMISSIONS.DASHBOARD}
+                allowedRoles={
+                  PERMISSIONS.DASHBOARD
+                }
               />
             }
           >
-
             <Route
               path="/dashboard"
               element={<Dashboard />}
             />
-
           </Route>
 
-          {/* Patient management */}
+          {/* Patient Management */}
           <Route
             element={
               <ProtectedRoute
-                allowedRoles={PERMISSIONS.PATIENTS}
+                allowedRoles={
+                  PERMISSIONS.PATIENTS
+                }
               />
             }
           >
-
             <Route
               path="/patients"
               element={<Patients />}
@@ -132,12 +129,26 @@ function AppRoutes() {
               path="/patients/:id"
               element={<PatientProfile />}
             />
-
           </Route>
 
-          {/* Remaining hospital modules */}
-          {moduleRoutes.map((module) => (
+          {/* Doctor Management */}
+          <Route
+            element={
+              <ProtectedRoute
+                allowedRoles={
+                  PERMISSIONS.DOCTORS
+                }
+              />
+            }
+          >
+            <Route
+              path="/doctors"
+              element={<Doctors />}
+            />
+          </Route>
 
+          {/* Remaining modules */}
+          {moduleRoutes.map((module) => (
             <Route
               key={module.path}
               element={
@@ -146,7 +157,6 @@ function AppRoutes() {
                 />
               }
             >
-
               <Route
                 path={module.path}
                 element={
@@ -155,13 +165,9 @@ function AppRoutes() {
                   />
                 }
               />
-
             </Route>
-
           ))}
-
         </Route>
-
       </Route>
 
       {/* Unknown routes */}
@@ -169,7 +175,6 @@ function AppRoutes() {
         path="*"
         element={<NotFound />}
       />
-
     </Routes>
   );
 }

@@ -23,6 +23,7 @@ export const PERMISSIONS = {
   DOCTORS: [
     ROLES.ADMIN,
     ROLES.RECEPTION,
+    ROLES.DOCTOR,
   ],
 
   APPOINTMENTS: [

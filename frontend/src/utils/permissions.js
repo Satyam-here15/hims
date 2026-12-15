@@ -1,0 +1,64 @@
+
+export const ROLES = {
+  ADMIN: "Admin",
+  RECEPTION: "Reception",
+  DOCTOR: "Doctor",
+  BILLING: "Billing",
+};
+
+export const PERMISSIONS = {
+  DASHBOARD: [
+    ROLES.ADMIN,
+    ROLES.RECEPTION,
+    ROLES.DOCTOR,
+    ROLES.BILLING,
+  ],
+
+  PATIENTS: [
+    ROLES.ADMIN,
+    ROLES.RECEPTION,
+    ROLES.DOCTOR,
+  ],
+
+  DOCTORS: [
+    ROLES.ADMIN,
+    ROLES.RECEPTION,
+  ],
+
+  APPOINTMENTS: [
+    ROLES.ADMIN,
+    ROLES.RECEPTION,
+    ROLES.DOCTOR,
+  ],
+
+  CONSULTATIONS: [
+    ROLES.ADMIN,
+    ROLES.DOCTOR,
+  ],
+
+  BEDS: [
+    ROLES.ADMIN,
+    ROLES.RECEPTION,
+  ],
+
+  ADMISSIONS: [
+    ROLES.ADMIN,
+    ROLES.RECEPTION,
+    ROLES.DOCTOR,
+  ],
+
+  BILLING: [
+    ROLES.ADMIN,
+    ROLES.BILLING,
+  ],
+
+  DISCHARGE: [
+    ROLES.ADMIN,
+    ROLES.RECEPTION,
+  ],
+
+  REPORTS: [
+    ROLES.ADMIN,
+    ROLES.BILLING,
+  ],
+};

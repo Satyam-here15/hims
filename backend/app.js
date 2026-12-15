@@ -1,4 +1,3 @@
-
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -13,19 +12,17 @@ import {
 import authRoutes from "./routes/authRoutes.js";
 import patientRoutes from "./routes/patientRoutes.js";
 import doctorRoutes from "./routes/doctorRoutes.js";
+import appointmentRoutes from "./routes/appointmentRoutes.js";
 
 const app = express();
 
-// Security middleware
 app.use(helmet());
 
-// CORS configuration
 app.use(
   cors({
     origin:
       process.env.CLIENT_URL ||
       "http://localhost:5173",
-
     methods: [
       "GET",
       "POST",
@@ -33,7 +30,6 @@ app.use(
       "PATCH",
       "DELETE",
     ],
-
     allowedHeaders: [
       "Content-Type",
       "Authorization",
@@ -41,7 +37,6 @@ app.use(
   })
 );
 
-// Body parsing middleware
 app.use(express.json({ limit: "1mb" }));
 
 app.use(
@@ -51,10 +46,10 @@ app.use(
   })
 );
 
-// HTTP request logging
-app.use(morgan("dev"));
+if (process.env.NODE_ENV === "development") {
+  app.use(morgan("dev"));
+}
 
-// Root route
 app.get("/", (req, res) => {
   res.status(200).json({
     success: true,
@@ -62,36 +57,28 @@ app.get("/", (req, res) => {
   });
 });
 
-// Health check route
 app.get("/api/health", (req, res) => {
-  const isConnected =
+  const connected =
     mongoose.connection.readyState === 1;
 
-  res.status(isConnected ? 200 : 503).json({
-    success: isConnected,
-
-    message: isConnected
+  res.status(connected ? 200 : 503).json({
+    success: connected,
+    message: connected
       ? "HIMS API is healthy"
       : "Database connection unavailable",
-
-    database: isConnected
+    database: connected
       ? "Connected"
       : "Disconnected",
-
     timestamp: new Date().toISOString(),
   });
 });
 
-// API routes
 app.use("/api/auth", authRoutes);
-
 app.use("/api/patients", patientRoutes);
-
 app.use("/api/doctors", doctorRoutes);
+app.use("/api/appointments", appointmentRoutes);
 
-// Error handling middleware
 app.use(notFound);
-
 app.use(errorHandler);
 
 export default app;

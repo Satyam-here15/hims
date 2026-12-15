@@ -4,6 +4,7 @@ import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
 import mongoose from "mongoose";
+import patientRoutes from "./routes/patientRoutes.js";
 
 import authRoutes from "./routes/authRoutes.js";
 
@@ -81,6 +82,8 @@ app.get("/api/health", (req, res) => {
 app.use("/api/auth", authRoutes);
 
 // Other module routes will be added here
+app.use("/api/auth", authRoutes);
+app.use("/api/patients", patientRoutes);
 
 // Error handling
 app.use(notFound);

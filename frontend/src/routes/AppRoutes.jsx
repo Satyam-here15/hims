@@ -6,31 +6,24 @@ import {
 } from "react-router-dom";
 
 import ProtectedRoute from "./ProtectedRoute.jsx";
-
 import PublicRoute from "./PublicRoute.jsx";
 
 import MainLayout from "../layouts/MainLayout.jsx";
 
 import Login from "../pages/Login.jsx";
-
 import Dashboard from "../pages/Dashboard.jsx";
-
 import Unauthorized from "../pages/Unauthorized.jsx";
-
 import NotFound from "../pages/NotFound.jsx";
-
 import ModulePlaceholder from "../pages/ModulePlaceholder.jsx";
+
+import Patients from "../pages/Patients.jsx";
+import PatientProfile from "../pages/PatientProfile.jsx";
 
 import {
   PERMISSIONS,
 } from "../utils/permissions.js";
 
 const moduleRoutes = [
-  {
-    path: "/patients",
-    title: "Patient Management",
-    roles: PERMISSIONS.PATIENTS,
-  },
   {
     path: "/doctors",
     title: "Doctor Management",
@@ -80,9 +73,7 @@ function AppRoutes() {
       {/* Default route */}
       <Route
         path="/"
-        element={
-          <Navigate to="/dashboard" replace />
-        }
+        element={<Navigate to="/dashboard" replace />}
       />
 
       {/* Public routes */}
@@ -123,7 +114,28 @@ function AppRoutes() {
 
           </Route>
 
-          {/* Hospital modules */}
+          {/* Patient management */}
+          <Route
+            element={
+              <ProtectedRoute
+                allowedRoles={PERMISSIONS.PATIENTS}
+              />
+            }
+          >
+
+            <Route
+              path="/patients"
+              element={<Patients />}
+            />
+
+            <Route
+              path="/patients/:id"
+              element={<PatientProfile />}
+            />
+
+          </Route>
+
+          {/* Remaining hospital modules */}
           {moduleRoutes.map((module) => (
 
             <Route

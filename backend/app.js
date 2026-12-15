@@ -5,6 +5,8 @@ import helmet from "helmet";
 import morgan from "morgan";
 import mongoose from "mongoose";
 
+import authRoutes from "./routes/authRoutes.js";
+
 import {
   notFound,
   errorHandler,
@@ -15,22 +17,37 @@ const app = express();
 // Security middleware
 app.use(helmet());
 
-// Allow requests from our frontend
+// CORS configuration
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || "http://localhost:5173",
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
-    allowedHeaders: ["Content-Type", "Authorization"],
+    origin:
+      process.env.CLIENT_URL ||
+      "http://localhost:5173",
+    methods: [
+      "GET",
+      "POST",
+      "PUT",
+      "PATCH",
+      "DELETE",
+    ],
+    allowedHeaders: [
+      "Content-Type",
+      "Authorization",
+    ],
   })
 );
 
-// Parse incoming JSON data
+// Body parsing middleware
 app.use(express.json({ limit: "1mb" }));
 
-// Parse URL-encoded form data
-app.use(express.urlencoded({ extended: true, limit: "1mb" }));
+app.use(
+  express.urlencoded({
+    extended: true,
+    limit: "1mb",
+  })
+);
 
-// Log HTTP requests
+// Request logging
 if (process.env.NODE_ENV === "development") {
   app.use(morgan("dev"));
 }
@@ -43,26 +60,30 @@ app.get("/", (req, res) => {
   });
 });
 
-// Health check route
+// Health check
 app.get("/api/health", (req, res) => {
-  const isConnected = mongoose.connection.readyState === 1;
+  const isConnected =
+    mongoose.connection.readyState === 1;
 
   res.status(isConnected ? 200 : 503).json({
     success: isConnected,
     message: isConnected
       ? "HIMS backend is healthy"
       : "Database is unavailable",
-    database: isConnected ? "Connected" : "Disconnected",
+    database: isConnected
+      ? "Connected"
+      : "Disconnected",
     timestamp: new Date().toISOString(),
   });
 });
 
-// Module routes will be added here
+// Authentication routes
+app.use("/api/auth", authRoutes);
 
-// Handle unknown routes
+// Other module routes will be added here
+
+// Error handling
 app.use(notFound);
-
-// Global error handler
 app.use(errorHandler);
 
 export default app;

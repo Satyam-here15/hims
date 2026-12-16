@@ -69,10 +69,5 @@ export const NAVIGATION_ITEMS = [
     icon: ClipboardCheck,
     roles: PERMISSIONS.DISCHARGE,
   },
-  {
-    name: "Reports",
-    path: "/reports",
-    icon: ChartNoAxesCombined,
-    roles: PERMISSIONS.REPORTS,
-  },
+ 
 ];

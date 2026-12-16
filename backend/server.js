@@ -5,6 +5,8 @@ import Bed from "./models/Bed.js";
 import Admission from "./models/Admission.js";
 import Consultation from "./models/Consultation.js";
 import app from "./app.js";
+import Bill from "./models/Bill.js";
+import Payment from "./models/Payment.js";
 import connectDB from "./config/db.js";
 import Appointment from "./models/Appointment.js";
 const PORT = process.env.PORT || 5000;
@@ -17,6 +19,8 @@ const startServer = async () => {
     await Appointment.init();
     await connectDB();
     await connectDB();
+    await Bill.init();
+await Payment.init();
 await Appointment.init();
 await Consultation.init();
 await Bed.init();

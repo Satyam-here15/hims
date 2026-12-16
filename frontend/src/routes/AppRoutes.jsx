@@ -11,6 +11,7 @@ import Consultations from "../pages/Consultations";
 import MainLayout from "../layouts/MainLayout.jsx";
 import Beds from "../pages/Beds";
 import Admissions from "../pages/Admissions";
+import Billing from "../pages/Billing";
 import Login from "../pages/Login.jsx";
 import Dashboard from "../pages/Dashboard.jsx";
 import Unauthorized from "../pages/Unauthorized.jsx";
@@ -26,11 +27,6 @@ import { PERMISSIONS } from "../utils/permissions.js";
 
 const moduleRoutes = [
   
-  {
-    path: "/billing",
-    title: "Billing & Payments",
-    roles: PERMISSIONS.BILLING,
-  },
   {
     path: "/discharge",
     title: "Discharge Management",
@@ -70,6 +66,15 @@ function AppRoutes() {
               />
             }
           >
+          <Route
+  element={
+    <ProtectedRoute
+      allowedRoles={PERMISSIONS.BILLING}
+    />
+  }
+>
+  <Route path="/billing" element={<Billing />} />
+</Route>
             <Route
               path="/dashboard"
               element={<Dashboard />}

@@ -74,6 +74,10 @@ const billSchema = new mongoose.Schema(
       enum: ["Unpaid", "Partially Paid", "Paid"],
       default: "Unpaid",
     },
+    finalized: {
+  type: Boolean,
+  default: false,
+},
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",

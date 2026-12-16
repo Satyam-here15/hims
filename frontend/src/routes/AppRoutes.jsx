@@ -7,6 +7,7 @@ import {
 // import Consultations from "../pages/Consultations";
 import ProtectedRoute from "./ProtectedRoute.jsx";
 import PublicRoute from "./PublicRoute.jsx";
+import Discharge from "../pages/Discharge";
 import Consultations from "../pages/Consultations";
 import MainLayout from "../layouts/MainLayout.jsx";
 import Beds from "../pages/Beds";
@@ -27,11 +28,6 @@ import { PERMISSIONS } from "../utils/permissions.js";
 
 const moduleRoutes = [
   
-  {
-    path: "/discharge",
-    title: "Discharge Management",
-    roles: PERMISSIONS.DISCHARGE,
-  },
   {
     path: "/reports",
     title: "Hospital Reports",
@@ -66,6 +62,18 @@ function AppRoutes() {
               />
             }
           >
+          <Route
+  element={
+    <ProtectedRoute
+      allowedRoles={PERMISSIONS.DISCHARGE}
+    />
+  }
+>
+  <Route
+    path="/discharge"
+    element={<Discharge />}
+  />
+</Route>
           <Route
   element={
     <ProtectedRoute

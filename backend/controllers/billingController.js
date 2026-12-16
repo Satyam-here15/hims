@@ -23,6 +23,12 @@ async function getEditableBill(id, session) {
   if (!bill) {
     throw new AppError("Bill not found", 404);
   }
+  if (bill.finalized) {
+  throw new AppError(
+    "Finalized bills cannot be modified",
+    409
+  );
+}
 
   const admission = await Admission.findOne({
     _id: bill.admission,

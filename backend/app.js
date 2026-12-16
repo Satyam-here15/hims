@@ -4,6 +4,7 @@ import helmet from "helmet";
 import bedRoutes from "./routes/bedRoutes.js";
 import admissionRoutes from "./routes/admissionRoutes.js";
 import morgan from "morgan";
+import dischargeRoutes from "./routes/dischargeRoutes.js";
 import billingRoutes from "./routes/billingRoutes.js";
 import mongoose from "mongoose";
 import consultationRoutes from "./routes/consultationRoutes.js";
@@ -84,6 +85,7 @@ app.use("/api/consultations", consultationRoutes);
 app.use("/api/beds", bedRoutes);
 app.use("/api/admissions", admissionRoutes);
 app.use("/api/bills", billingRoutes);
+app.use("/api/discharges", dischargeRoutes);
 app.use(notFound);
 app.use(errorHandler);
 

@@ -5,6 +5,7 @@ import Bed from "./models/Bed.js";
 import Admission from "./models/Admission.js";
 import Consultation from "./models/Consultation.js";
 import app from "./app.js";
+import Discharge from "./models/Discharge.js";
 import Bill from "./models/Bill.js";
 import Payment from "./models/Payment.js";
 import connectDB from "./config/db.js";
@@ -16,17 +17,14 @@ const startServer = async () => {
     // Connect to MongoDB first
     dns.setServers(["8.8.8.8", "8.8.4.4"]);
     await connectDB();
-    await Appointment.init();
-    await connectDB();
-    await connectDB();
-    await Bill.init();
-await Payment.init();
 await Appointment.init();
 await Consultation.init();
 await Bed.init();
 await Admission.init();
-await Appointment.init();
-await Consultation.init();
+await Bill.init();
+await Payment.init();
+await Discharge.init();
+
     // Start the Express server
     app.listen(PORT, () => {
       console.log(

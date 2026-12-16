@@ -1,9 +1,11 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
+import bedRoutes from "./routes/bedRoutes.js";
+import admissionRoutes from "./routes/admissionRoutes.js";
 import morgan from "morgan";
 import mongoose from "mongoose";
-
+import consultationRoutes from "./routes/consultationRoutes.js";
 import {
   notFound,
   errorHandler,
@@ -77,7 +79,9 @@ app.use("/api/auth", authRoutes);
 app.use("/api/patients", patientRoutes);
 app.use("/api/doctors", doctorRoutes);
 app.use("/api/appointments", appointmentRoutes);
-
+app.use("/api/consultations", consultationRoutes);
+app.use("/api/beds", bedRoutes);
+app.use("/api/admissions", admissionRoutes);
 app.use(notFound);
 app.use(errorHandler);
 

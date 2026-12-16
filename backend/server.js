@@ -1,6 +1,9 @@
 
 import "dotenv/config";
-
+import dns from "node:dns";
+import Bed from "./models/Bed.js";
+import Admission from "./models/Admission.js";
+import Consultation from "./models/Consultation.js";
 import app from "./app.js";
 import connectDB from "./config/db.js";
 import Appointment from "./models/Appointment.js";
@@ -9,9 +12,17 @@ const PORT = process.env.PORT || 5000;
 const startServer = async () => {
   try {
     // Connect to MongoDB first
+    dns.setServers(["8.8.8.8", "8.8.4.4"]);
     await connectDB();
     await Appointment.init();
-
+    await connectDB();
+    await connectDB();
+await Appointment.init();
+await Consultation.init();
+await Bed.init();
+await Admission.init();
+await Appointment.init();
+await Consultation.init();
     // Start the Express server
     app.listen(PORT, () => {
       console.log(

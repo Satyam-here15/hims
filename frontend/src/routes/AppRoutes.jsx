@@ -4,12 +4,13 @@ import {
   Route,
   Navigate,
 } from "react-router-dom";
-
+// import Consultations from "../pages/Consultations";
 import ProtectedRoute from "./ProtectedRoute.jsx";
 import PublicRoute from "./PublicRoute.jsx";
-
+import Consultations from "../pages/Consultations";
 import MainLayout from "../layouts/MainLayout.jsx";
-
+import Beds from "../pages/Beds";
+import Admissions from "../pages/Admissions";
 import Login from "../pages/Login.jsx";
 import Dashboard from "../pages/Dashboard.jsx";
 import Unauthorized from "../pages/Unauthorized.jsx";
@@ -24,21 +25,7 @@ import Appointments from "../pages/Appointments.jsx";
 import { PERMISSIONS } from "../utils/permissions.js";
 
 const moduleRoutes = [
-  {
-    path: "/consultations",
-    title: "Consultation & Prescription",
-    roles: PERMISSIONS.CONSULTATIONS,
-  },
-  {
-    path: "/beds",
-    title: "Ward & Bed Management",
-    roles: PERMISSIONS.BEDS,
-  },
-  {
-    path: "/admissions",
-    title: "IPD Admissions",
-    roles: PERMISSIONS.ADMISSIONS,
-  },
+  
   {
     path: "/billing",
     title: "Billing & Payments",
@@ -97,6 +84,18 @@ function AppRoutes() {
               />
             }
           >
+          <Route
+  element={
+    <ProtectedRoute
+      allowedRoles={PERMISSIONS.CONSULTATIONS}
+    />
+  }
+>
+  <Route
+    path="/consultations"
+    element={<Consultations />}
+  />
+</Route>
             <Route
               path="/patients"
               element={<Patients />}
@@ -130,6 +129,35 @@ function AppRoutes() {
               />
             }
           >
+          <Route
+  element={
+    <ProtectedRoute
+      allowedRoles={PERMISSIONS.CONSULTATIONS}
+    />
+  }
+>
+<Route
+  element={
+    <ProtectedRoute allowedRoles={PERMISSIONS.BEDS} />
+  }
+>
+  <Route path="/beds" element={<Beds />} />
+</Route>
+
+<Route
+  element={
+    <ProtectedRoute
+      allowedRoles={PERMISSIONS.ADMISSIONS}
+    />
+  }
+>
+  <Route path="/admissions" element={<Admissions />} />
+</Route>
+  <Route
+    path="/consultations"
+    element={<Consultations />}
+  />
+</Route>
             <Route
               path="/appointments"
               element={<Appointments />}

@@ -9,7 +9,7 @@ import {
   Hospital,
   ReceiptIndianRupee,
   ClipboardCheck,
-  ChartNoAxesCombined,
+  
 } from "lucide-react";
 
 import { PERMISSIONS } from "./permissions.js";

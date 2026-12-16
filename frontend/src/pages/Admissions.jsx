@@ -3,7 +3,7 @@ import toast from "react-hot-toast";
 import useAuth from "../hooks/useAuth";
 import getErrorMessage from "../utils/getErrorMessage";
 
-import { getPatients } from "../api/PatientApi";
+import { getPatients } from "../api/patientApi.js";
 import { getDoctors } from "../api/doctorApi";
 import { getBeds } from "../api/bedApi";
 

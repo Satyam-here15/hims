@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { getPatientHistory } from "../../api/PatientApi";
+import { getPatientHistory } from "../../api/patientApi.js";
 import formatCurrency from "../../utils/formatCurrency";
 import getErrorMessage from "../../utils/getErrorMessage";
 

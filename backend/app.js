@@ -7,6 +7,7 @@ import morgan from "morgan";
 import dischargeRoutes from "./routes/dischargeRoutes.js";
 import billingRoutes from "./routes/billingRoutes.js";
 import mongoose from "mongoose";
+import dashboardRoutes from "./routes/dashboardRoutes.js";
 import consultationRoutes from "./routes/consultationRoutes.js";
 import {
   notFound,
@@ -86,6 +87,9 @@ app.use("/api/beds", bedRoutes);
 app.use("/api/admissions", admissionRoutes);
 app.use("/api/bills", billingRoutes);
 app.use("/api/discharges", dischargeRoutes);
+app.use("/api/dashboard", dashboardRoutes);
+
+
 app.use(notFound);
 app.use(errorHandler);
 

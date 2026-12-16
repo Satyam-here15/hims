@@ -67,8 +67,12 @@ export default function Discharge() {
   }
 
   useEffect(() => {
+  const timer = setTimeout(() => {
     loadData();
-  }, []);
+  }, 0);
+
+  return () => clearTimeout(timer);
+}, []);
 
   function openDischarge(admission) {
     setSelected(admission);

@@ -1,219 +1,255 @@
+import { useEffect, useState } from "react";
 
 import {
   UsersRound,
   CalendarDays,
   BedDouble,
-  BedSingle,
   Hospital,
-  IndianRupee,
-  Info,
+  ReceiptIndianRupee,
+  RefreshCw,
 } from "lucide-react";
 
-import useAuth from "../hooks/useAuth.js";
+import useAuth from "../hooks/useAuth";
+import { getDashboard } from "../api/dashboardApi";
+import getErrorMessage from "../utils/getErrorMessage";
+import formatCurrency from "../utils/formatCurrency";
 
-import {
-  PERMISSIONS,
-} from "../utils/permissions.js";
+import QuickActions from "../components/dashboard/QuickActions";
 
-import StatCard from "../components/dashboard/StatCard.jsx";
+const cardClass =
+  "rounded-xl border border-slate-200 bg-white p-5";
 
-import QuickActions from "../components/dashboard/QuickActions.jsx";
+export default function Dashboard() {
+  const { user } = useAuth();
 
-import AppointmentsTable from "../components/dashboard/AppointmentsTable.jsx";
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [refresh, setRefresh] = useState(0);
 
-import BedOverview from "../components/dashboard/BedOverview.jsx";
+  useEffect(() => {
+    const controller = new AbortController();
 
-function Dashboard() {
-  const { user, hasRole } = useAuth();
+    async function loadDashboard() {
+      setLoading(true);
+      setError("");
 
-  // Hospital date in Indian Standard Time
-  const today = new Intl.DateTimeFormat("en-IN", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Asia/Kolkata",
-  }).format(new Date());
+      try {
+        const result = await getDashboard(
+          controller.signal
+        );
 
-  // Live values will be fetched in Step 13
-  const dashboardData = {
-    totalPatients: null,
-    todayAppointments: null,
-    occupiedBeds: null,
-    availableBeds: null,
-    activeAdmissions: null,
-    pendingDues: null,
-  };
+        setData(result);
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          setError(getErrorMessage(error));
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    }
 
-  const statistics = [
+    loadDashboard();
+
+    return () => controller.abort();
+  }, [refresh]);
+
+  const stats = data?.stats || {};
+
+  const cards = [
     {
-      title: "Total patients",
-      value: dashboardData.totalPatients,
+      label: "Total Patients",
+      value: stats.totalPatients,
       icon: UsersRound,
-      color: "teal",
-      roles: PERMISSIONS.PATIENTS,
+      color: "bg-blue-100 text-blue-700",
     },
     {
-      title: "Today's appointments",
-      value: dashboardData.todayAppointments,
+      label: "Today's Appointments",
+      value: stats.todayAppointments,
       icon: CalendarDays,
-      color: "blue",
-      roles: PERMISSIONS.APPOINTMENTS,
+      color: "bg-teal-100 text-teal-700",
     },
     {
-      title: "Occupied beds",
-      value: dashboardData.occupiedBeds,
+      label: "Occupied Beds",
+      value: stats.occupiedBeds,
       icon: BedDouble,
-      color: "amber",
-      roles: PERMISSIONS.BEDS,
+      color: "bg-amber-100 text-amber-700",
     },
     {
-      title: "Available beds",
-      value: dashboardData.availableBeds,
-      icon: BedSingle,
-      color: "green",
-      roles: PERMISSIONS.BEDS,
+      label: "Available Beds",
+      value: stats.availableBeds,
+      icon: BedDouble,
+      color: "bg-green-100 text-green-700",
     },
     {
-      title: "Active admissions",
-      value: dashboardData.activeAdmissions,
+      label: "Active Admissions",
+      value: stats.activeAdmissions,
       icon: Hospital,
-      color: "purple",
-      roles: PERMISSIONS.ADMISSIONS,
+      color: "bg-purple-100 text-purple-700",
     },
     {
-      title: "Pending dues",
+      label: "Pending Dues",
       value:
-        dashboardData.pendingDues === null
+        stats.pendingDues == null
           ? null
-          : new Intl.NumberFormat("en-IN", {
-              style: "currency",
-              currency: "INR",
-            }).format(dashboardData.pendingDues),
-      icon: IndianRupee,
-      color: "red",
-      roles: PERMISSIONS.BILLING,
+          : formatCurrency(stats.pendingDues),
+      icon: ReceiptIndianRupee,
+      color: "bg-red-100 text-red-700",
     },
   ];
 
-  const allowedStatistics = statistics.filter(
-    (statistic) => hasRole(...statistic.roles)
-  );
-
-  const canViewAppointments = hasRole(
-    ...PERMISSIONS.APPOINTMENTS
-  );
-
-  const canViewBeds = hasRole(
-    ...PERMISSIONS.BEDS
-  );
-
   return (
     <div className="space-y-6">
-
-      {/* Page heading */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
-
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-
-          <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
-            Hospital overview
+          <h1 className="text-3xl font-bold text-slate-900">
+            Dashboard
           </h1>
 
-          <p className="mt-2 text-sm leading-relaxed text-text-muted">
-            Welcome back, {user.name}.
-            Here's your hospital workspace.
+          <p className="mt-1 text-slate-500">
+            Welcome, {user?.name}
           </p>
 
-        </div>
-
-        <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-medium text-slate-600 sm:text-sm">
-
-          <CalendarDays
-            size={18}
-            className="shrink-0 text-primary-dark"
-          />
-
-          {today}
-
-        </div>
-
-      </div>
-
-      {/* Temporary integration notice */}
-      <div className="flex items-start gap-3 rounded-xl border border-blue-100 bg-blue-50 p-4 text-blue-800">
-
-        <Info
-          size={19}
-          className="mt-0.5 shrink-0"
-        />
-
-        <div>
-
-          <p className="text-sm font-semibold">
-            Dashboard setup in progress
+          <p className="mt-1 text-sm text-slate-500">
+            {new Date().toLocaleDateString("en-IN", {
+              dateStyle: "full",
+              timeZone: "Asia/Kolkata",
+            })}
           </p>
-
-          <p className="mt-1 text-xs leading-relaxed">
-            Live hospital statistics will appear
-            once the dashboard API is connected.
-          </p>
-
         </div>
 
-      </div>
-
-      {/* Statistics */}
-      <section aria-label="Hospital statistics">
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
-
-          {allowedStatistics.map((statistic) => (
-
-            <StatCard
-              key={statistic.title}
-              title={statistic.title}
-              value={statistic.value}
-              icon={statistic.icon}
-              color={statistic.color}
-            />
-
-          ))}
-
-        </div>
-
-      </section>
-
-      {/* Quick actions */}
-      <QuickActions />
-
-      {/* Operational overview */}
-      {(canViewAppointments || canViewBeds) && (
-
-        <div
-          className={`grid items-start gap-6 ${
-            canViewAppointments && canViewBeds
-              ? "xl:grid-cols-[2fr_1fr]"
-              : "grid-cols-1"
-          }`}
+        <button
+          disabled={loading}
+          onClick={() => setRefresh((value) => value + 1)}
+          className="flex items-center gap-2 rounded-lg bg-teal-700 px-4 py-2 text-white disabled:opacity-50"
         >
+          <RefreshCw size={16} />
+          Refresh
+        </button>
+      </div>
 
-          {canViewAppointments && (
-            <AppointmentsTable
-              appointments={null}
-            />
-          )}
-
-          {canViewBeds && (
-            <BedOverview beds={null} />
-          )}
-
+      {error && (
+        <div className="rounded-lg bg-red-50 p-4 text-red-700">
+          {error}
         </div>
-
       )}
 
+      {loading && (
+        <p className="text-slate-500">
+          Loading dashboard...
+        </p>
+      )}
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {cards
+          .filter((card) => card.value != null)
+          .map(({ label, value, icon: Icon, color }) => (
+            <div key={label} className={cardClass}>
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-slate-500">
+                    {label}
+                  </p>
+
+                  <p className="mt-2 text-3xl font-bold">
+                    {value}
+                  </p>
+                </div>
+
+                <div className={`rounded-xl p-3 ${color}`}>
+                  <Icon size={24} />
+                </div>
+              </div>
+            </div>
+          ))}
+      </div>
+
+      <QuickActions />
+
+      {data && stats.todayAppointments != null && (
+        <section className={cardClass}>
+          <h2 className="mb-4 text-xl font-semibold">
+            Today's Appointments
+          </h2>
+
+          {data.appointments.length === 0 ? (
+            <p className="text-slate-500">
+              No appointments scheduled for today.
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-slate-50">
+                  <tr>
+                    {["Patient", "Doctor", "Time", "Status"]
+                      .map((heading) => (
+                        <th key={heading} className="p-3">
+                          {heading}
+                        </th>
+                      ))}
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {data.appointments.map((entry) => (
+                    <tr
+                      key={entry._id}
+                      className="border-b border-slate-100"
+                    >
+                      <td className="p-3">
+                        {entry.patientName}
+                      </td>
+                      <td className="p-3">
+                        {entry.doctorName}
+                      </td>
+                      <td className="p-3">
+                        {entry.time}
+                      </td>
+                      <td className="p-3">
+                        <span className="rounded-full bg-teal-50 px-3 py-1 text-teal-700">
+                          {entry.status}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
+
+      {data?.beds && (
+        <section className={cardClass}>
+          <h2 className="mb-4 text-xl font-semibold">
+            Bed Overview
+          </h2>
+
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+            {[
+              ["Available", data.beds.available],
+              ["Occupied", data.beds.occupied],
+              ["Cleaning", data.beds.cleaning],
+              ["Maintenance", data.beds.maintenance],
+            ].map(([label, value]) => (
+              <div
+                key={label}
+                className="rounded-lg bg-slate-50 p-4"
+              >
+                <p className="text-sm text-slate-500">
+                  {label}
+                </p>
+
+                <p className="mt-2 text-2xl font-bold">
+                  {value}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }
-
-export default Dashboard;

@@ -53,8 +53,12 @@ export default function Admissions() {
   }
 
   useEffect(() => {
+  const timer = setTimeout(() => {
     loadAdmissions();
-  }, []);
+  }, 0);
+
+  return () => clearTimeout(timer);
+}, []);
 
   async function openForm() {
     setSaving(true);

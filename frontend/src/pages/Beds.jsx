@@ -59,8 +59,12 @@ export default function Beds() {
   }
 
   useEffect(() => {
+  const timer = setTimeout(() => {
     loadBeds();
-  }, []);
+  }, 0);
+
+  return () => clearTimeout(timer);
+}, []);
 
   async function handleSubmit(event) {
     event.preventDefault();

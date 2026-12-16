@@ -1,7 +1,11 @@
 import Patient from "../models/Patient.js";
 
 import AppError from "../utils/AppError.js";
-
+import Appointment from "../models/Appointment.js";
+import Admission from "../models/Admission.js";
+import Bill from "../models/Bill.js";
+import Discharge from "../models/Discharge.js";
+import Doctor from "../models/Doctor.js";
 import generateUHID from "../utils/generateUHID.js";
 
 // POST /api/patients
@@ -152,6 +156,83 @@ export const updatePatient = async (req, res, next) => {
       success: true,
       message: "Patient updated successfully",
       patient,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getPatientHistory = async (req, res, next) => {
+  try {
+    const patient = await Patient.findById(req.params.id);
+
+    if (!patient) {
+      throw new AppError("Patient not found", 404);
+    }
+
+    const filter = {
+      patient: patient._id,
+    };
+
+    const clinicalFilter = { ...filter };
+
+    if (req.user.role === "Doctor") {
+      const doctor = await Doctor.findOne({
+        user: req.user._id,
+        active: true,
+      });
+
+      clinicalFilter.doctor = doctor?._id || null;
+    }
+
+    const canViewBilling = [
+      "Admin", "Reception"
+    ].includes(req.user.role);
+
+    const [appointments, admissions, bills] =
+      await Promise.all([
+        Appointment.find(clinicalFilter)
+          .populate("doctor", "name department")
+          .sort({ date: -1, startTime: -1 })
+          .lean(),
+
+        Admission.find(clinicalFilter)
+          .populate("doctor", "name department")
+          .populate("bed")
+          .sort({ admissionAt: -1 })
+          .lean(),
+
+        canViewBilling
+          ? Bill.find(filter)
+              .select(
+                "grandTotal paidAmount balance paymentStatus createdAt"
+              )
+              .sort({ createdAt: -1 })
+              .lean()
+          : [],
+      ]);
+
+    const discharges = await Discharge.find({
+      patient: patient._id,
+      admission: {
+        $in: admissions.map((entry) => entry._id),
+      },
+    })
+      .select(
+        "dischargeAt diagnosis summary advice followUp finalStatus"
+      )
+      .sort({ dischargeAt: -1 })
+      .lean();
+
+    res.json({
+      success: true,
+      history: {
+        appointments,
+        admissions,
+        bills,
+        discharges,
+        canViewBilling,
+      },
     });
   } catch (error) {
     next(error);

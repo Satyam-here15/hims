@@ -96,8 +96,12 @@ export default function Billing() {
   }
 
   useEffect(() => {
+  const timer = setTimeout(() => {
     loadData();
-  }, []);
+  }, 0);
+
+  return () => clearTimeout(timer);
+}, []);
 
   async function openBill(id) {
     try {

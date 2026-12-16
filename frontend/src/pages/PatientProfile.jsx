@@ -1,12 +1,6 @@
-import {
-  useState,
-  useEffect,
-} from "react";
+import { useState, useEffect } from "react";
 
-import {
-  Link,
-  useParams,
-} from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 
 import {
   ArrowLeft,
@@ -17,14 +11,13 @@ import {
   Mail,
   MapPin,
   HeartPulse,
-  ClipboardList,
 } from "lucide-react";
 
 import useAuth from "../hooks/useAuth.js";
 
-import {
-  getPatientById,
-} from "../api/patientApi.js";
+import PatientHistory from "../components/patients/PatientHistory.jsx";
+
+import { getPatientById } from "../api/patientApi.js";
 
 import PatientForm from "../components/patients/PatientForm.jsx";
 
@@ -39,7 +32,7 @@ function Detail({ label, value }) {
         {label}
       </p>
 
-      <p className="mt-1 break-words text-sm font-medium">
+      <p className="mt-1 wrap-break-word text-sm font-medium">
         {value || "Not provided"}
       </p>
     </div>
@@ -52,13 +45,9 @@ function PatientProfile() {
   const { hasRole } = useAuth();
 
   const [patient, setPatient] = useState(null);
-
   const [loading, setLoading] = useState(true);
-
   const [error, setError] = useState("");
-
   const [editing, setEditing] = useState(false);
-
   const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
@@ -96,7 +85,10 @@ function PatientProfile() {
   if (loading) {
     return (
       <div className="flex min-h-64 items-center justify-center gap-3 text-text-muted">
-        <Loader2 size={25} className="animate-spin text-primary" />
+        <Loader2
+          size={25}
+          className="animate-spin text-primary"
+        />
         Loading patient profile...
       </div>
     );
@@ -143,7 +135,7 @@ function PatientProfile() {
 
           <div className="min-w-0 flex-1">
 
-            <h1 className="break-words text-2xl font-bold">
+            <h1 className="wrap-break-word text-2xl font-bold">
               {patient.name}
             </h1>
 
@@ -175,6 +167,7 @@ function PatientProfile() {
 
       </section>
 
+      {/* Edit patient form */}
       {editing && hasRole("Admin", "Reception") && (
         <PatientForm
           key={patient._id}
@@ -187,13 +180,17 @@ function PatientProfile() {
         />
       )}
 
-      {/* Contact information */}
+      {/* Patient information */}
       <div className="grid gap-6 lg:grid-cols-2">
 
+        {/* Personal information */}
         <section className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6">
 
           <h2 className="flex items-center gap-2 font-semibold">
-            <UserRound size={20} className="text-primary" />
+            <UserRound
+              size={20}
+              className="text-primary"
+            />
             Personal information
           </h2>
 
@@ -203,20 +200,47 @@ function PatientProfile() {
           />
 
           <div className="flex items-start gap-3">
-            <Phone size={18} className="mt-1 text-slate-400" />
-            <Detail label="Phone" value={patient.phone} />
+
+            <Phone
+              size={18}
+              className="mt-1 text-slate-400"
+            />
+
+            <Detail
+              label="Phone"
+              value={patient.phone}
+            />
+
           </div>
 
           <div className="flex min-w-0 items-start gap-3">
-            <Mail size={18} className="mt-1 shrink-0 text-slate-400" />
+
+            <Mail
+              size={18}
+              className="mt-1 shrink-0 text-slate-400"
+            />
+
             <div className="min-w-0">
-              <Detail label="Email" value={patient.email} />
+              <Detail
+                label="Email"
+                value={patient.email}
+              />
             </div>
+
           </div>
 
           <div className="flex items-start gap-3">
-            <MapPin size={18} className="mt-1 shrink-0 text-slate-400" />
-            <Detail label="Address" value={patient.address} />
+
+            <MapPin
+              size={18}
+              className="mt-1 shrink-0 text-slate-400"
+            />
+
+            <Detail
+              label="Address"
+              value={patient.address}
+            />
+
           </div>
 
           <Detail
@@ -226,10 +250,14 @@ function PatientProfile() {
 
         </section>
 
+        {/* Medical and emergency information */}
         <section className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6">
 
           <h2 className="flex items-center gap-2 font-semibold">
-            <HeartPulse size={20} className="text-primary" />
+            <HeartPulse
+              size={20}
+              className="text-primary"
+            />
             Medical & emergency information
           </h2>
 
@@ -262,21 +290,8 @@ function PatientProfile() {
 
       </div>
 
-      {/* Future patient history */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6">
-
-        <h2 className="flex items-center gap-2 font-semibold">
-          <ClipboardList size={20} className="text-primary" />
-          Patient visit history
-        </h2>
-
-        <div className="mt-5 rounded-xl bg-slate-50 p-6 text-center text-sm text-text-muted">
-          Appointments, consultations, admissions and
-          billing history will appear here after the
-          corresponding modules are connected.
-        </div>
-
-      </section>
+      {/* Patient history */}
+      <PatientHistory patientId={patient._id} />
 
     </div>
   );

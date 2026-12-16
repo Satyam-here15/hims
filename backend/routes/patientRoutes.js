@@ -5,6 +5,7 @@ import {
   getPatients,
   getPatientById,
   updatePatient,
+  getPatientHistory,
 } from "../controllers/patientController.js";
 
 import {
@@ -37,7 +38,11 @@ router
     validate(createPatientSchema),
     createPatient
   );
-
+router.get(
+  "/:id/history",
+  authorize("Admin", "Reception", "Doctor"),
+  getPatientHistory
+);
 router
   .route("/:id")
   .get(

@@ -58,9 +58,13 @@ export default function Consultations() {
     }
   }
 
-  useEffect(() => {
+ useEffect(() => {
+  const timer = setTimeout(() => {
     loadData();
-  }, []);
+  }, 0);
+
+  return () => clearTimeout(timer);
+}, []);
 
   function startConsultation(appointment) {
     setSelected(appointment);

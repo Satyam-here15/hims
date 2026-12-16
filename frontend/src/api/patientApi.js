@@ -34,3 +34,12 @@ export const updatePatient = async (id, patientData) => {
 
   return response.data;
 };
+
+export const getPatientHistory = async (id, signal) => {
+  const response = await api.get(
+    `/patients/${id}/history`,
+    { signal }
+  );
+
+  return response.data;
+};

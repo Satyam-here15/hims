@@ -28,11 +28,6 @@ import { PERMISSIONS } from "../utils/permissions.js";
 
 const moduleRoutes = [
   
-  {
-    path: "/reports",
-    title: "Hospital Reports",
-    roles: PERMISSIONS.REPORTS,
-  },
 ];
 
 function AppRoutes() {
@@ -69,6 +64,18 @@ function AppRoutes() {
     />
   }
 >
+<Route
+  element={
+    <ProtectedRoute
+      allowedRoles={PERMISSIONS.REPORTS}
+    />
+  }
+>
+  <Route
+    path="/reports"
+    element={<Navigate to="/billing" replace />}
+  />
+</Route>
   <Route
     path="/discharge"
     element={<Discharge />}

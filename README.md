@@ -1,6 +1,6 @@
 # Hospital Information Management System (HIMS)
 
-A full-stack Hospital Information Management System developed as part of the CodeShape Software Solutions 48-Hour Technical Assignment.
+A full-stack Hospital Information Management System.
 
 The application provides a connected hospital workflow covering patient registration, appointment booking, consultation, inpatient admission, bed allocation, billing, payments and discharge.
 
